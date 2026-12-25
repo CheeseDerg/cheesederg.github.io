@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html>
+<!--->
+WARNING!
+
+Inspecting the game may ruin the surprises it may bring!
+Proceed with caution..
+
+btw, if you have completed the game, go straight ahead, see the soup i made!
+i have comments for you completionists!
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</!--->
+<head>
+<title>Snekmir and the Guitar</title>
+</head>
+<style>
+@keyframes interactable{
+0%{
+transform: translateY(0px);
+};
+50%{
+transform: translateY(8px);
+};
+100%{
+transform: translateY(0px);
+}
+}
+.noteinteraction{
+transition: opacity 0.2s ease-out;
+animation: interactable 2s linear infinite;
+}
+</style>
+<body style="background-color: #000000; user-select: none; overflow: hidden;" onblur="movementkeys[0]=false;movementkeys[1]=false;if(pausefocusloss){pausefunction(0)}">
+<div id="loading" style="background-color: #CCCCCC; position: absolute; left: 0px; top: 0px; height: 100%; width: 100%; z-index: 50000;">Transitioning..</div>
+<div id="demoend" style="background-color: #CCCCCC; position: absolute; left: 0px; top: 0px; height: 100%; width: 100%; z-index: 99999; display: none;">Bridge under construction, our builders are currently on break and will come back shortly to continue.<br>(This is the end of the demo. Thank you for playing!)<br><br><c onclick="document.getElementById('demoend').style.display='none'; transition=false" style="">click here to return to the game</c></div>
+<div id="optionsui" style="background-color: #CCCCCC; position: absolute; left: 0px; top: 0px; height: 100%; width: 100%; z-index: 50000; display: none; overflow: hidden; user-select: text;"><c style="position: absolute;right: 0px;cursor: pointer; user-select: none;" onclick="document.getElementById('optionsui').style.display='none'">Close</c>Welcome to my options page!<br>Everything here will save starting in v0.2!<br><br>Pause on focus loss: <button onclick="pausefocusloss=(pausefocusloss==false);this.innerHTML=pausefocusloss">false</button><br><c style="position: fixed; bottom: 0px; right: 4px;" onclick="calcnshowtps=(calcnshowtps==false);if(!calcnshowtps){document.getElementById('tps').style.display='none'}">v0.1.2</c></div>
+<div id="guideui" style="background-color: #CCCCCC; position: absolute; left: 0px; top: 0px; height: 100%; width: 100%; z-index: 50000; display: none; overflow-x: hidden; overflow-y: scroll; user-select: text;"><c style="position: absolute;right: 0px;cursor: pointer; user-select: none;" onclick="document.getElementById('guideui').style.display='none'">Close</c><h1>Welcome to my guide!</h1><br>This is a game where you control me, Snekmir! I can play a magical guitar!<br>I'm so excited to meet you!<br><br>To start, you'd need to press <i style="color: #444444">Shift</i> to pull out my guitar.<br>You <u>must be completely still</u> to use my guitar! Can't be running with my prized possession!<br>The guitar is your way of controlling, it does all the work FOR you, isn't that neat? <br>My guitar should have strings, and each one work differently.<br> and, between you and me, it can do different things upon playing some in a sequence. Try this sequence: "3116"!<br>The controls for my guitar are:<br>A - 1st string<br>S - 2nd string<br>D - 3rd string<br>J - 4th string<br>K - 5th string<br>L - 6th string<br><br>Additionally, move me with A and D!<br><br>If any of these strings are missing, you might be in for some trouble..<br><h2>What each string does</h2><b>String #1</b> is your most important! It allows you to interact with things! I wouldn't know what to do without this one!<br><c id="g1"><b>String #2</b> is quite useful for traversal! It carries you up and down some areas! It can only carry so far..<br></c><c id="g2"><b>String #3</b> is currently unimplemented, and may be implemented later.. I don't know why this entry is showing for you!<br></c><c id="g3"><b>String #4</b> is also currently unimplemented, and may also be implemented later.. Again, why is this showing?! Very confusing..<br></c><c id="g4"><b>String #5</b> is yet also unimplemented, you get the deal! If this is showing right now, please tell me!!<br></c><c id="g5"><b>String #6</b> is a super duper mysterious ice cream. But that ice cream is actually a string. Man, can you get me an ice cream already?!<br></c><i id="gmissing" style="color: #444444">Hey.. I swear there were more pages!</i><i id="gall" style="color: #444444">Wow, all in one piece again! I'm never gonna leave without it again..</i><br><br>Oh, I should've mentioned that the close button is at the TOP of the guide! Ran out of room writing everything, I couldn't tell you any sooner!</div>
+<div id="paused" style="background-color: #CCCCCC; position: absolute; left: 0px; top: 0px; height: 100%; width: 100%; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity: 0.2s linear"></div>
+<div id="menu" style="position:absolute;right:0px;top:-216px;background-image: url(assets/ui/options1.png);width: 256px;height: 256px;image-rendering: crisp-edges;background-size: 256px 256px;z-index: 10000;transition: top 0.2s linear;">
+<div onclick="pausefunction(1)" style="position:absolute;left:20px;top:72px;width: 216px;height: 28px;cursor: pointer;"></div>
+<div onclick="optionsopen()" style="position:absolute;left:20px;top:124px;width: 216px;height: 28px;cursor: pointer;"></div>
+<div id="gb" onclick="guideopen()" style="position:absolute;left:20px;top:172px;width: 216px;height: 28px;cursor: not-allowed;"></div>
+<div id="menubutton" onclick="pausefunction(0)" style="position:absolute;right:8px;bottom:8px;width: 100px;height: 32px;cursor: pointer;"></div>
+</div>
+<div id="guitarui" style="position: absolute; left: 0px; bottom: -48px; background-image: url(assets/ui/guitar.png); width: 207px; height: 96px; image-rendering: crisp-edges; background-size: 100% 100%; z-index: 10000; transition: bottom 0.2s linear;">
+<div style="position: absolute; left: 0px; top: 0px; background-image: url(assets/guitar.png); width: 32px; height: 48px; image-rendering: crisp-edges; background-size: 100% 100%; z-index: 10000; transition: top 0.2s linear;"></div>
+<div id="stringui" style="position:absolute;right:3px;top:51px;width: 168px;height: 42px;background-color: #FFFFFF;opacity: 0.95;"></div>
+</div>
+<div id="playarea">
+</div>
+<div id="tps" style="position: absolute; top: 0px; left: 0px; color: #FFFFFF; font-family: monospace; display: none;">tick time: <c id="tpsmeter">0</c>ms, <c id="tpsmeter2">0</c><br>watch for a &pm;1ms difference!</div>
+</body>
+<script>
+/**
+hey, you're a code snooper! hello! i'm doing something different this time around, where i type some of my thoughts through the days! i did start this on DAY 2, december 23rd, so here's this:
+
+day 1 was mostly just the art and planning phase.. i didn't get too much done, but on this day, snekmir was hatched, idea and all.
+day 2 was filled with listening to the entirety of jingle cats on repeat, it's somehow working.. for you, my code snooper, i can tell you that my favorite is the jingle bells by the dogs, the howls add to the song
+OKAY SO SERIOUS TIME, as of this typing, i have gotten the starter room designed, and ready for use. i'm about to embark on making all the basic movements again. thankfully, this game doesn't require jumping, so physics are just as simple as stealing my own code!!
+i better make it obvious that pulling out the guitar is done with SHIFT, and playing it is using the asdjkl keys for 123456..
+the guide book at the entrance may help the player, but i'm making it optional to pick up.
+
+Dawn of the Final Day: 24 hours remaining.
+yeah, uh, i was lowkey doing other things yesterday? i don't know, but, today's my final crunch day
+sprites are done, at least for now!
+well, there goes half the code trying to get height and width perfect! don't need em anymore! now it works as expected!!!!
+so now, as of typing, i FINALLY got movement in. experienced a weird freeze in animation and movement once, and i can't seem to replicate.. so i made a tick tracker
+for you, code snooper, i'll hide the option to view this little thing in the options page! which, currently, isn't done!
+okay, now that i literally completed the game since this last message, i can tell you that clicking the version will bring it up. you're welcome!
+
+given that the game is now complete, i do KNOW a bug that i haven't been able to figure out yet. if you figure it out, make a pull request with your fix or send the fix to me!!
+
+- transitioning from the balcony room to the hallway has jitter.
+for some reason, the position gets set to ZERO upon entering with the entrance value of 2, and i had to set the position a few times to get it right. the transition to the other way is still fine?? i don't know, but if you wanna fix this, i'll mark the transition function with a "bug1" so you can control+f to find it easy
+
+- the shift key doesn't work on librewolf. yeah, this is a bummer, i'll make space work as well, but this temporary
+
+i genuinely hoped you had fun playing through the game, or if you looked at the code before playing the game.. you're shamed
+**/
+var widthheight = [500,573]
+var pos = [0,0,0] //x, y, room
+var camoffset = [0,0]
+var strings = 1
+var transition = true
+var movementkeys = [false,false]
+var vel = 0 //no y vel, only X!!! XDDDDD
+var pause = false //stop functions in their track, allowing rest or reviewing guide if picked up
+var guitar = false
+var guide = -1
+var movementframes = 0
+var calcnshowtps = false
+var ticks = 0
+var launchtimefortps = Date.now()
+var guitarcombination = []
+var haskey1 = 0
+var noguitar = false
+//options page stuffs
+var pausefocusloss = false
+//end of option page stuffs
+var yes;
+document.oncontextmenu = document.body.oncontextmenu = function() {return false;}
+var shorteroneifyousawmybrickcatoneihopeyoulikeditsnamethisisoneshorterlololgettrolled = setInterval(function(){
+ticks+=1
+if (calcnshowtps==true){
+if (document.getElementById("tps").style.display=="none"){
+document.getElementById("tps").style.display=""
+}
+var rn = Date.now()
+var timeelapsed = rn-launchtimefortps
+var goal = timeelapsed/50
+document.getElementById("tpsmeter").innerHTML=Math.trunc((ticks/goal)*5000)/100
+document.getElementById("tpsmeter2").innerHTML=ticks+"/"+goal+" (diff: "+(Math.trunc((goal-ticks)*100)/100)+")"
+}
+if (!pause && !transition){
+if (!guitar){
+movementframes+=1+Math.abs(vel/3)
+tailmovement()
+} else {
+movementframes=0
+tailmovement()
+}
+velocity()
+walls()
+guitarintrange()
+visuals()
+}
+}, 50)
+function pausefunction(id){
+if (pause && id==1){
+pause=false
+document.getElementById("paused").style.opacity="0"
+document.getElementById("paused").style.pointerEvents="none"
+document.getElementById("menu").style.top="-216px"
+document.getElementById("menubutton").style.cursor="pointer"
+} else if (!pause && id==0) {
+pause=true
+document.getElementById("paused").style.opacity="0.5"
+document.getElementById("paused").style.pointerEvents="all"
+document.getElementById("menu").style.top="0px"
+document.getElementById("menubutton").style.cursor=""
+}
+}
+function guideopen(){
+if (guide!=-1){
+if (strings==1){
+document.getElementById("g1").style.display="none"
+} else {
+document.getElementById("g1").style.display=""
+}
+if (strings<=2){
+document.getElementById("g2").style.display="none"
+} else {
+document.getElementById("g2").style.display=""
+}
+if (strings<=3){
+document.getElementById("g3").style.display="none"
+} else {
+document.getElementById("g3").style.display=""
+}
+if (strings<=4){
+document.getElementById("g4").style.display="none"
+} else {
+document.getElementById("g4").style.display=""
+}
+if (strings<=5){
+document.getElementById("g5").style.display="none"
+document.getElementById("gmissing").style.display=""
+document.getElementById("gall").style.display="none"
+} else {
+document.getElementById("g5").style.display=""
+}
+if (strings==6){
+document.getElementById("gmissing").style.display="none"
+document.getElementById("gall").style.display=""
+}
+document.getElementById("guideui").style.display="block"
+}
+}
+function optionsopen(){
+document.getElementById("optionsui").style.display="block"
+}
+function firstguide(){
+document.getElementById("guide").style.display="none"
+document.getElementById("menu").style.backgroundImage='url("assets/ui/options2.png")'
+document.getElementById("gb").style.cursor="pointer"
+guide=0
+pausefunction(0)
+}
+function tailmovement(){
+var percentfour = (movementframes/4)%4
+if (percentfour<1 || percentfour>=2 && percentfour<3){
+document.getElementById("snekmir").style.backgroundImage='url("assets/snek1.png")'
+} else if (percentfour>=1 && percentfour<2){
+document.getElementById("snekmir").style.backgroundImage='url("assets/snek2.png")'
+} else {
+document.getElementById("snekmir").style.backgroundImage='url("assets/snek3.png")'
+}
+}
+function guitaroutvis(){
+if (!guitar){
+document.getElementById("guitar").style.display="none"
+document.getElementById("guitarui").style.bottom="-48px"
+} else {
+document.getElementById("guitar").style.display=""
+}
+}
+function velocity(){
+if (movementkeys[0] && !movementkeys[1]){
+if (vel>0){
+vel-=0.5
+}
+vel-=0.5
+if (vel<-4){
+vel=-4
+}
+} else if (movementkeys[1] && !movementkeys[0]){
+if (vel<0){
+vel+=0.5
+}
+vel+=0.5
+if (vel>4){
+vel=4
+}
+} else {
+if (vel>0.5){
+vel-=(vel*0.2)+0.1
+} else if (vel<-0.5){
+vel+=(Math.abs(vel)*0.2)+0.1
+} else {
+vel=0
+}
+}
+pos[0]+=(vel*1.75)
+}
+function walls(){
+if (pos[2]==0 || pos[2]==2){
+if (pos[0]<-212){
+pos[0]=-212
+if (vel<0){
+vel=0
+}
+}
+if (pos[0]>208){
+pos[0]=208
+if (vel>0){
+vel=0
+}
+}
+} else if (pos[2]==1){
+if (pos[0]<-212){
+pos[0]=-212
+if (vel<0){
+vel=0
+}
+}
+if (pos[1]==0){
+if (pos[0]>1648){
+pos[0]=1648
+if (vel>0){
+vel=0
+}
+}
+} else {
+if (pos[0]<1580){
+pos[0]=1580
+if (vel<0){
+vel=0
+}
+}
+if (pos[0]>1680){
+pos[2]=3
+roomenter()
+}
+}
+} else if (pos[2]==3){
+if (pos[0]<-255){
+pos[2]=1
+pos[1]=1
+roomenter(2)
+}
+if (pos[0]>0){
+pos[0]=0
+if (vel>0){
+vel=0
+}
+}
+}
+}
+function visuals(){
+if (vel<0){
+document.getElementById("snekmir").style.transform="rotateY(180deg)"
+document.getElementById("guitar").style.transform="rotateY(-50deg) rotateX(-40deg)"
+} else if (vel>0){
+document.getElementById("snekmir").style.transform="rotateY(0deg)"
+document.getElementById("guitar").style.transform="rotateY(50deg) rotateX(40deg)"
+}
+if (pos[2]==0 || pos[2]==2 || pos[2]==3){
+document.getElementById("snekmir").style.left=(220+pos[0])+"px"
+} else if (pos[2]==1){
+if (pos[0]>-2 && pos[0]<1438){
+document.getElementById("playarea").style.left=(250-(pos[0]+2))+"px"
+} else if (pos[0]<=-2){
+document.getElementById("playarea").style.left="250px"
+} else if (pos[0]>=1438){
+document.getElementById("playarea").style.left="-1190px"
+}
+document.getElementById("snekmir").style.left=(-30+pos[0])+"px"
+}
+}
+//about time
+document.onkeydown = function (e) { 
+playercontrol(e.keyCode,1)
+}
+document.onkeyup = function (e) { 
+playercontrol(e.keyCode,0)
+}
+document.onfocusout = function(){
+movementkeys[0]=false
+movementkeys[1]=false
+}
+function playercontrol(code,way){
+if (!guitar){
+if (way==1){
+if (movementkeys[0]==false && code==65 && !guitar){
+movementkeys[0]=true
+} else if (movementkeys[1]==false && code==68 && !guitar){
+movementkeys[1]=true
+} else if (code==16 || code==32){
+if (vel==0 && !transition && !pause && !noguitar){
+guitar=true
+document.getElementById("guitar").style.display=""
+document.getElementById("guitarui").style.bottom="-3px"
+}
+}
+} else {
+if (movementkeys[0]==true && code==65){
+movementkeys[0]=false
+} else if (movementkeys[1]==true && code==68){
+movementkeys[1]=false
+}
+}
+} else {
+if (way==1){
+if (code==16 || code==32){
+if (!transition && !pause){
+guitar=false
+document.getElementById("guitar").style.display="none"
+document.getElementById("guitarui").style.bottom="-48px"
+}
+} else if (code==65){
+guitarstring(1)
+} else if (code==83){
+guitarstring(2)
+} else if (code==68){
+guitarstring(3)
+} else if (code==74){
+guitarstring(4)
+} else if (code==75){
+guitarstring(5)
+} else if (code==76){
+guitarstring(6)
+}
+}
+}
+}
+function guitarintrange(){
+if (pos[2]==0){
+if (guide==-1){
+if (pos[0]>=-212 && pos[0]<=-125){
+document.getElementById("guideinteract").style.opacity=1
+} else {
+document.getElementById("guideinteract").style.opacity=0
+}
+}
+if (pos[0]>=75 && pos[0]<=208){
+document.getElementById("doorinteract").style.opacity=1
+} else {
+document.getElementById("doorinteract").style.opacity=0
+}
+} else if (pos[2]==1){
+if (pos[0]>=-180 && pos[0]<=50){
+document.getElementById("doorinteract").style.opacity=1
+} else {
+document.getElementById("doorinteract").style.opacity=0
+}
+if (pos[0]>=410 && pos[0]<=620 && haskey1>=1){
+document.getElementById("lockinteract").style.opacity=1
+} else {
+document.getElementById("lockinteract").style.opacity=0
+}
+if (pos[0]>=1490 && pos[0]<=1535){
+if (haskey1==0 && strings==1){
+document.getElementById("keyinteract").style.opacity=1
+} else {
+document.getElementById("keyinteract").style.opacity=0
+}
+if (strings>=2){
+document.getElementById("ruginteract").style.opacity=1
+} else {
+document.getElementById("ruginteract").style.opacity=0
+}
+}
+} else if (pos[2]==2){
+if (strings==1){
+if (pos[0]>=-180 && pos[0]<=-105){
+document.getElementById("stringinteract").style.opacity=1
+} else {
+document.getElementById("stringinteract").style.opacity=0
+}
+}
+if (pos[0]>=75 && pos[0]<=208){
+document.getElementById("doorinteract").style.opacity=1
+} else {
+document.getElementById("doorinteract").style.opacity=0
+}
+} else if (pos[2]==3){
+if (pos[0]>=-100 && pos[0]<=0){
+document.getElementById("endinteract").style.opacity=1
+} else {
+document.getElementById("endinteract").style.opacity=0
+}
+}
+}
+function guitarint(){
+if (transition==false){
+if (pos[2]==0){
+if (guide==-1 && pos[0]>=-212 && pos[0]<=-125){
+document.getElementById("guideinteract").style.opacity=0
+firstguide()
+guitar=false
+document.getElementById("guitar").style.display="none"
+document.getElementById("guitarui").style.bottom="-48px"
+}
+if (pos[0]>=75 && pos[0]<=208){
+document.getElementById("door").style.transform="rotateY(180deg)"
+transition=true
+document.getElementById("guitarui").style.bottom="-48px"
+setTimeout(function(){
+pos[2]=1
+roomenter(0)
+}, 1250)
+}
+} else if (pos[2]==1){
+if (pos[0]>=-180 && pos[0]<=50){
+document.getElementById("door").style.transform="rotateY(270deg)"
+transition=true
+document.getElementById("guitarui").style.bottom="-48px"
+setTimeout(function(){
+pos[2]=0
+roomenter(0)
+}, 1250)
+}
+if (pos[0]>=410 && pos[0]<=620){
+if (haskey1==1){
+document.getElementById("keymir").style.display="none"
+haskey1=2
+document.getElementById("door2").style.transform="rotateY(90deg)"
+transition=true
+document.getElementById("guitarui").style.bottom="-48px"
+setTimeout(function(){
+pos[2]=2
+roomenter(0)
+}, 1250)
+} else if (haskey1==2){
+document.getElementById("door2").style.transform="rotateY(90deg)"
+transition=true
+document.getElementById("guitarui").style.bottom="-48px"
+setTimeout(function(){
+pos[2]=2
+roomenter(0)
+}, 1250)
+}
+}
+if (pos[0]>=1490 && pos[0]<=1535){
+if (haskey1==0){
+guitar=false
+document.getElementById("guitar").style.display="none"
+document.getElementById("guitarui").style.bottom="-48px"
+document.getElementById("keymir").style.display=""
+document.getElementById("key").style.display="none"
+document.getElementById("keyinteract").style.opacity=0
+haskey1=1
+}
+}
+} else if (pos[2]==2){
+if (strings==1 && pos[0]>=-180 && pos[0]<=-105){
+document.getElementById("stringinteract").style.opacity=0
+document.getElementById("string").style.display="none"
+strings=2
+noguitar=true
+setTimeout(function(){
+noguitar=false
+document.getElementById("stringui").style.width="136px"
+}, 200)
+guitar=false
+document.getElementById("guitar").style.display="none"
+document.getElementById("guitarui").style.bottom="-48px"
+}
+if (pos[0]>=75 && pos[0]<=208){
+document.getElementById("door").style.transform="rotateY(35deg)"
+transition=true
+document.getElementById("guitarui").style.bottom="-48px"
+setTimeout(function(){
+pos[2]=1
+roomenter(1)
+}, 1250)
+}
+} else if (pos[2]==3){
+if (pos[0]>=-100 && pos[0]<=0){
+document.getElementById("demoend").style.display=""
+transition=true
+guitar=false
+document.getElementById("guitar").style.display="none"
+document.getElementById("guitarui").style.bottom="-48px"
+}
+}
+}
+}
+function guitarint2(){
+if (pos[2]==1){
+if (pos[0]>=1490 && pos[0]<=1535 && pos[1]==0){
+guitar=false
+document.getElementById("guitar").style.display="none"
+document.getElementById("guitarui").style.bottom="-48px"
+pos[1]=1
+pos[0]=1600
+document.getElementById("snekmir").style.top="145px"
+document.getElementById("snekmir").style.transform="rotateY(0deg)"
+document.getElementById("guitar").style.transform="rotateY(50deg) rotateX(40deg)"
+}
+if (pos[0]>=1580 && pos[0]<=1599 && pos[1]==1){
+guitar=false
+document.getElementById("guitar").style.display="none"
+document.getElementById("guitarui").style.bottom="-48px"
+pos[1]=0
+pos[0]=1515
+document.getElementById("snekmir").style.top="330px"
+document.getElementById("snekmir").style.transform="rotateY(180deg)"
+document.getElementById("guitar").style.transform="rotateY(-50deg) rotateX(-40deg)"
+}
+}
+}
+function roomenter(entrance){
+guitar=false
+document.getElementById("loading").style.display=""
+transition = true
+document.getElementById("playarea").innerHTML=""
+if (pos[2]==0){
+document.getElementById("playarea").innerHTML=`
+<div style="background-image: url(assets/tile/wall2.png);width: 480px;height: 256px;background-size: 48px 100%;image-rendering: crisp-edges;position: absolute;left: calc(50% - 240px);top: 70px;"></div>
+<div style="background-image: url(assets/tile/floor2.png);width: 480px;height: 128px;background-size: 32px 32px;image-rendering: crisp-edges;position: absolute;left: calc(50% - 240px);top: 307px;transform: rotateX(45deg);"></div>
+<div style="width: 64px;height: 128px;position: absolute;left: calc(50% - -120px);top: 198px;background-color: #000000;"></div>
+<div id="door" style="background-image: url(assets/door.png);width: 64px;height: 128px;background-size: 64px 128px;image-rendering: crisp-edges;position: absolute;left: calc(50% - -120px);top: 198px;transform-origin: left;transform: rotateY(0deg);"></div>
+<div id="doorinteract" class="noteinteraction" style="background-image: url(assets/ui/g1.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: calc(50% - -120px);top: 120px;transform-origin: left;transform: translateY(0deg);opacity:0;"></div>
+<div id="guideinteract" class="noteinteraction" style="background-image: url(assets/ui/g1.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: calc(50% - 210px);top: 250px;transform-origin: left;transform: translateY(0deg);opacity:0;"></div>
+<div id="guide" style="background-image: url(assets/book.png);width: 64px;height: 32px;background-size: 64px 32px;image-rendering: crisp-edges;position: absolute;left: calc(50% - 210px);top: 330px;transform-origin: left;"></div>
+<div id="snekmir" style="background-image: url(assets/snek1.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: 220px;top: 330px;transform-origin: center;transform: rotateY(0deg);z-index: 1000;transform-style: preserve-3d; transition: left 0.05s linear">
+<div id="keymir" style="background-image: url(&quot;assets/key.png&quot;); width: 32px; height: 32px; background-size: 32px 32px; image-rendering: crisp-edges; position: absolute; left: 33px;top: -11px; transform: rotateY(180deg);display: none;"></div>
+<div id="guitar" style="background-image: url(assets/guitar.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: 17px;top: 5px;transform-origin: center;transform: rotateY(50deg) rotateX(40deg);z-index: -999; display: none;"></div>
+</div>`
+document.getElementById("playarea").style=""
+if (entrance==0){
+document.getElementById("door").style.transform="rotateY(45deg)"
+document.getElementById("door").style.transition="transform 0.25s linear"
+document.getElementById("snekmir").style.transform="rotateY(180deg)"
+document.getElementById("guitar").style.transform="rotateY(-50deg) rotateX(-40deg)"
+guitar=false
+if (haskey1==1){
+document.getElementById("keymir").style.display=""
+}
+if (guide>=0){
+document.getElementById("guide").style.display="none"
+}
+pos[0]=150
+visuals()
+}
+setTimeout(function(){
+document.getElementById("door").style.transform="rotateY(0deg)"
+transition=false
+document.getElementById("loading").style.display="none"
+}, 200)
+setTimeout(function(){
+document.getElementById("door").style.transition="transform 1s linear"
+}, 250)
+} else if (pos[2]==1){
+document.getElementById("playarea").innerHTML=`
+<div style="background-image: url(assets/tile/wall1.png);width: 1920px;height: 256px;background-size: 48px 100%;image-rendering: crisp-edges;position: absolute;left: calc(50% - 240px);top: 70px;"></div>
+<div style="background-image: url(assets/tile/floor1.png);width: 1920px;height: 128px;background-size: 32px 32px;image-rendering: crisp-edges;position: absolute;left: calc(50% - 240px);top: 307px;transform: rotateX(45deg);"></div>
+<div style="width: 64px;height: 128px;position: absolute;left: -100px;top: 198px;background-color: #000000;"></div>
+<div id="door" style="background-image: url(&quot;assets/door.png&quot;); width: 64px; height: 128px; background-size: 64px 128px; image-rendering: crisp-edges; position: absolute; left: -36px; top: 198px; transform-origin: left center 0px; transform: rotateY(180deg); transition: transform 0.5s linear;"></div>
+<div id="doorinteract" class="noteinteraction" style="background-image: url(assets/ui/g1.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: -100px;top: 120px;transform-origin: left;transform: translateY(0px);opacity:1;"></div>
+<div style="width: 72px; height: 72px; background-size: 64px 128px; image-rendering: crisp-edges; position: absolute; left: 1480px; top: 338px; transform-origin: left center 0px; transform: rotateY(0deg); transition: transform 1s linear;"><div style="background-image: url(&quot;assets/tile/rug1.png&quot;); width: 24px; height: 24px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;"></div><div style="background-image: url(&quot;assets/tile/rug2.png&quot;); width: 24px; height: 24px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;left: 24px;"></div><div style="background-image: url(&quot;assets/tile/rug1.png&quot;); width: 24px; height: 24px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;left: 48px;transform: rotate(90deg);"></div><div style="background-image: url(&quot;assets/tile/rug2.png&quot;); width: 24px; height: 24px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;top: 24px;transform: rotate(270deg);"></div><div style="background-image: url(&quot;assets/tile/rug3.png&quot;); width: 24px; height: 24px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;top: 24px;left: 24px;"></div><div style="background-image: url(&quot;assets/tile/rug2.png&quot;); width: 24px; height: 24px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;top: 24px;left: 48px;transform: rotate(90deg);"></div><div style="background-image: url(&quot;assets/tile/rug1.png&quot;); width: 24px; height: 24px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;top: 48px;transform: rotate(270deg);"></div><div style="background-image: url(&quot;assets/tile/rug2.png&quot;); width: 24px; height: 24px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;top: 48px;left: 24px;transform: rotate(180deg);"></div><div style="background-image: url(&quot;assets/tile/rug1.png&quot;); width: 24px; height: 24px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;top: 48px;left: 48px;transform: rotate(180deg);"></div></div>
+<div style="background-image: url(&quot;assets/tile/floor3.png&quot;); width: 118px; height: 48px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;left: 1572px;top: 158px;"></div>
+<div style="background-image: url(&quot;assets/tile/fence.png&quot;); width: 118px; height: 48px; background-size: 36px 36px; image-rendering: crisp-edges; position: absolute;left: 1572px;top: 170px;z-index:10001; filter: brightness(0.75)"></div>
+<div id="key" style="background-image: url(&quot;assets/key.png&quot;); width: 32px; height: 32px; background-size: 32px 32px; image-rendering: crisp-edges; position: absolute; left: 1500px;top: 344px;"></div>
+<div id="keyinteract" class="noteinteraction" style="background-image: url(assets/ui/g1.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: 1483px;top: 250px;transform-origin: left;transform: translateY(0px);opacity:0;"></div>
+<div id="ruginteract" class="noteinteraction" style="background-image: url(assets/ui/g2.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: 1483px;top: 250px;transform-origin: left;transform: translateY(0px);opacity:0;"></div>
+<div style="width: 64px;height: 128px;position: absolute;left: 485px;top: 198px;background-color: #000000;"></div>
+<div id="door2" style="background-image: url(&quot;assets/door.png&quot;); width: 64px; height: 128px; background-size: 64px 128px; image-rendering: crisp-edges; position: absolute; left: 485px; top: 198px; transform-origin: left center 0px; transform: rotateY(0deg); transition: transform 1s linear;filter: grayscale();"></div>
+<div id="lockinteract" class="noteinteraction" style="background-image: url(assets/ui/g1.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: 485px;top: 120px;transform-origin: left;transform: translateY(0px);opacity:0;"></div>
+<div id="snekmir" style="background-image: url(&quot;assets/snek1.png&quot;); width: 64px; height: 64px; background-size: 64px 64px; image-rendering: crisp-edges; position: absolute; left: 8px; top: 330px; transform-origin: center center 0px; transform: rotateY(180deg); z-index: 1000; transform-style: preserve-3d; transition: left 0.05s linear, top 0.05s linear;">
+<div id="keymir" style="background-image: url(&quot;assets/key.png&quot;); width: 32px; height: 32px; background-size: 32px 32px; image-rendering: crisp-edges; position: absolute; left: 33px;top: -11px; transform: rotateY(180deg);display: none;"></div>
+<div id="guitar" style="background-image: url(&quot;assets/guitar.png&quot;); width: 64px; height: 64px; background-size: 64px 64px; image-rendering: crisp-edges; position: absolute; left: 17px; top: 5px; transform-origin: center center 0px; transform: rotateY(-50deg) rotateX(-40deg); z-index: -999; display: none;"></div></div>`
+document.getElementById("playarea").style="position: absolute;transform: translateZ(0px);left: 250px;top: 0px;transition: left 0.05s linear;"
+if (entrance==0){
+document.getElementById("door").style.transform="rotateY(225deg)"
+document.getElementById("door").style.transition="transform 0.25s linear"
+document.getElementById("snekmir").style.transform="rotateY(0deg)"
+document.getElementById("guitar").style.transform="rotateY(50deg) rotateX(40deg)"
+pos[0]=-70
+setTimeout(function(){
+document.getElementById("door").style.transform="rotateY(180deg)"
+}, 200)
+setTimeout(function(){
+document.getElementById("door").style.transition="transform 0.5s linear"
+}, 250)
+} else if (entrance==1){
+document.getElementById("door2").style.transform="rotateY(45deg)"
+document.getElementById("door2").style.transition="transform 0.25s linear"
+document.getElementById("snekmir").style.transform="rotateY(0deg)"
+document.getElementById("guitar").style.transform="rotateY(50deg) rotateX(40deg)"
+pos[0]=515
+setTimeout(function(){
+document.getElementById("door2").style.transform="rotateY(0deg)"
+}, 200)
+setTimeout(function(){
+document.getElementById("door2").style.transition="transform 1s linear"
+}, 250)
+} else if (entrance==2){
+document.getElementById("snekmir").style.top="145px"
+document.getElementById("playarea").style.left="1190px"
+pos[1]=1
+pos[0]=1679
+document.getElementById("snekmir").style.transition=""
+var tempvel = vel
+setTimeout(function(){
+transition=false
+pos[0]=1679
+}, 100)
+setTimeout(function(){
+pos[0]=1679
+vel=tempvel
+document.getElementById("snekmir").style.transition="left 0.05s linear, top 0.05s linear"
+}, 200)
+}
+if (haskey1==1){
+document.getElementById("keymir").style.display=""
+}
+if (haskey1!=0){
+document.getElementById("key").style.display="none"
+}
+setTimeout(function(){
+transition=false
+document.getElementById("loading").style.display="none"
+}, 200)
+guitar=false
+visuals()
+} else if (pos[2]==2){
+document.getElementById("playarea").innerHTML=`
+<div style="background-image: url(assets/tile/wall3.png);width: 480px;height: 256px;background-size: 48px 100%;image-rendering: crisp-edges;position: absolute;left: calc(50% - 240px);top: 70px;"></div>
+<div style="background-image: url(assets/tile/floor1.png);width: 480px;height: 128px;background-size: 32px 32px;image-rendering: crisp-edges;position: absolute;left: calc(50% - 240px);top: 307px;transform: rotateX(45deg);filter: grayscale(0.5) brightness(0.8);"></div>
+<div style="width: 64px;height: 128px;position: absolute;left: calc(50% - -120px);top: 198px;background-color: #000000;"></div>
+<div id="door" style="background-image: url(&quot;assets/door.png&quot;); width: 64px; height: 128px; background-size: 64px 128px; image-rendering: crisp-edges; position: absolute; left: calc(50% + 184px); top: 198px; transform-origin: left center 0px; transform: rotateY(180deg); transition: transform 1s linear; filter: grayscale(1)"></div>
+<div id="doorinteract" class="noteinteraction" style="background-image: url(&quot;assets/ui/g1.png&quot;); width: 64px; height: 64px; background-size: 64px 64px; image-rendering: crisp-edges; position: absolute; left: calc(50% + 120px); top: 120px; transform-origin: left center 0px; opacity: 1;"></div>
+<div class="noteinteraction" style="background-image: url(assets/ui/g1.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: 70px;top: 270px;transform-origin: left;transform: translateY(0deg);opacity:0;" id="stringinteract"></div>
+<div style="background-image: url(assets/string.png);width: 32px;height: 32px;background-size: 32px 32px;image-rendering: crisp-edges;position: absolute;left: 86px;top: 345px;transform-origin: left;" id="string"></div>
+<div id="snekmir" style="background-image: url(&quot;assets/snek1.png&quot;); width: 64px; height: 64px; background-size: 64px 64px; image-rendering: crisp-edges; position: absolute; left: 370px; top: 330px; transform-origin: center center 0px; transform: rotateY(180deg); z-index: 1000; transform-style: preserve-3d; transition: left 0.05s linear;">
+<div id="keymir" style="background-image: url(&quot;assets/key.png&quot;); width: 32px; height: 32px; background-size: 32px 32px; image-rendering: crisp-edges; position: absolute; left: 33px;top: -11px; transform: rotateY(180deg);display: none;"></div>
+<div id="guitar" style="background-image: url(&quot;assets/guitar.png&quot;); width: 64px; height: 64px; background-size: 64px 64px; image-rendering: crisp-edges; position: absolute; left: 17px; top: 5px; transform-origin: center center 0px; transform: rotateY(-50deg) rotateX(-40deg); z-index: -999; display: none;"></div></div>`
+document.getElementById("playarea").style=""
+if (entrance==0){
+document.getElementById("door").style.transform="rotateY(135deg)"
+document.getElementById("door").style.transition="transform 0.25s linear"
+document.getElementById("snekmir").style.transform="rotateY(180deg)"
+document.getElementById("guitar").style.transform="rotateY(-50deg) rotateX(-40deg)"
+guitar=false
+if (haskey1==1){
+document.getElementById("keymir").style.display=""
+}
+if (strings>=2){
+document.getElementById("string").style.display="none"
+}
+pos[0]=150
+visuals()
+}
+setTimeout(function(){
+document.getElementById("door").style.transform="rotateY(180deg)"
+transition=false
+document.getElementById("loading").style.display="none"
+}, 200)
+setTimeout(function(){
+document.getElementById("door").style.transition="transform 1s linear"
+}, 250)
+} else if (pos[2]=3){
+document.getElementById("playarea").innerHTML=`
+<div style="background-color: #93A8FF;width: 100%;height: 100%;position: absolute;left: 0px;top: 0px;"></div>
+<div style="background-image: url(&quot;assets/tile/floor3.png&quot;); width: 252px; height: 48px; background-size: 24px 24px; image-rendering: crisp-edges; position: absolute;left: 0px;top: 343px;"></div>
+<div style="background-image: url(&quot;assets/tile/fence.png&quot;); width: 252px; height: 48px; background-size: 36px 36px; image-rendering: crisp-edges; position: absolute;left: 0px;top: 355px;z-index:10001; filter: brightness(0.75)"></div>
+<div style="background-image: url(assets/sign.png);width: 64px;height: 64px;background-size: 64px 64px;image-rendering: crisp-edges;position: absolute;left: 180px;top: 300px;transform-origin: left;" id="sign"></div>
+<div id="endinteract" class="noteinteraction" style="background-image: url(&quot;assets/ui/g1.png&quot;); width: 64px; height: 64px; background-size: 64px 64px; image-rendering: crisp-edges; position: absolute; left: 180px; top: 237px; transform-origin: left center 0px; opacity: 0;"></div>
+<div id="snekmir" style="background-image: url(&quot;assets/snek3.png&quot;); width: 64px; height: 64px; background-size: 64px 64px; image-rendering: crisp-edges; position: absolute; left: 34.8456px; top: 330px; transform-origin: center center 0px; transform: rotateY(0deg); z-index: 1000; transform-style: preserve-3d; transition: left 0.05s linear;">
+<div id="keymir" style="background-image: url(&quot;assets/key.png&quot;); width: 32px; height: 32px; background-size: 32px 32px; image-rendering: crisp-edges; position: absolute; left: 33px;top: -11px; transform: rotateY(180deg);display: none;"></div>
+<div id="guitar" style="background-image: url(&quot;assets/guitar.png&quot;); width: 64px; height: 64px; background-size: 64px 64px; image-rendering: crisp-edges; position: absolute; left: 17px; top: 5px; transform-origin: center center 0px; transform: rotateY(50deg) rotateX(40deg); z-index: -999; display: none;"></div></div>`
+document.getElementById("playarea").style=""
+pos[0]=-254
+if (haskey1==1){
+document.getElementById("keymir").style.display=""
+}
+transition=false
+document.getElementById("loading").style.display="none"
+} else {
+console.error("INVALID ROOM NUMBER ("+pos[2]+"), DEFAULTING TO 0")
+pos[0]=0
+pos[2]=0
+roomenter()
+}
+}
+roomenter()
+function guitarstring(string){
+if (!pause && !transition){
+if (string==1){
+guitarint()
+}
+if (string==2 && strings==2){
+guitarint2()
+}
+}
+}
+</script>
+</html>
